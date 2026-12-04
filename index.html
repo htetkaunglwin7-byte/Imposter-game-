@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#11162d">\n<link rel="manifest" href="./manifest.webmanifest">\n<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Imposter Game</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#303967,#101426 65%);color:#f7f7ff;font-family:system-ui,"Noto Sans Myanmar",sans-serif;padding:18px;display:flex;align-items:center;justify-content:center}
+.app{width:min(100%,480px);background:#1b2340;border:1px solid #49527e;border-radius:26px;padding:22px;box-shadow:0 18px 60px #0008;text-align:center}
+.brand{font-size:13px;letter-spacing:1px;color:#c8c1ff;background:#343d68;padding:7px 14px;border-radius:99px;display:inline-block}
+h1{font-size:32px;margin:12px 0 4px}.sub{color:#c3c9e2;line-height:1.65;font-size:14px}
+label{display:block;text-align:left;color:#dce0f5;margin:16px 0 7px}
+select,input{width:100%;padding:13px;border:1px solid #59638e;border-radius:13px;background:#11182d;color:#fff;font-size:17px}
+button{width:100%;padding:15px;border:0;border-radius:15px;margin-top:12px;background:#8978ff;color:white;font-weight:800;font-size:17px}
+button.alt{background:#343d68}button:active{transform:scale(.99)}
+.panel{background:#141b33;border:1px solid #424d7b;border-radius:19px;padding:22px;margin:18px 0;min-height:155px;display:flex;flex-direction:column;justify-content:center}
+.big{font-size:31px;font-weight:900;margin:12px 0;overflow-wrap:anywhere}.muted{color:#bfc6e4;font-size:14px;line-height:1.6}
+.hidden{display:none!important}.pill{display:inline-block;background:#343d68;border-radius:99px;padding:7px 13px;font-size:13px;color:#e1ddff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{margin-top:8px}
+hr{border:0;border-top:1px solid #414b73;margin:18px 0}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="brand">🎭 PASS THE PHONE</div>
+<h1>Imposter Game</h1>
+<p class="sub">ဖုန်းကို တစ်ယောက်ချင်းစီ လက်ဆင့်ကမ်းပြီး ကိုယ့်ကတ်ကိုပဲ ကြည့်ပါ။ ကတ်ကြည့်ပြီးတာနဲ့ ဖျောက်ပါ။</p>
+
+<section id="setup">
+<label>ကစားသမားအရေအတွက်</label>
+<select id="players"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+<label>စကားလုံးအမျိုးအစား</label>
+<select id="category">
+<option value="all">အမျိုးအစားအားလုံး (ကျပန်း)</option>
+<option value="food">အစားအစာ</option><option value="animal">တိရစ္ဆာန်</option>
+<option value="place">နေရာ</option><option value="thing">ပစ္စည်း</option>
+<option value="sport">အားကစား</option>
+</select>
+<button id="start">ဂိမ်းစမယ် 🎲</button>
+<p class="muted">ကစားသမားတစ်ယောက်ကို Imposter အဖြစ် ကျပန်းရွေးပေးမယ်။</p>
+</section>
+
+<section id="play" class="hidden">
+<div class="pill" id="turn">PLAYER 1</div>
+<div class="panel">
+<div id="instruction" class="muted">ကိုယ့်တစ်ယောက်တည်း ကြည့်ပါ။</div>
+<div id="card" class="big hidden"></div>
+<div id="detail" class="muted hidden"></div>
+</div>
+<button id="show">👁️ ကတ်ဖွင့်ကြည့်မယ်</button>
+<button id="next" class="alt hidden">🙈 ကတ်ဖျောက်ပြီး နောက်တစ်ယောက်</button>
+<p class="muted" id="privacy">တခြားသူတွေ မကြည့်အောင် ဖုန်းကို သေချာကာထားပါ။</p>
+</section>
+
+<section id="finish" class="hidden">
+<div class="big">အားလုံးပြီးပါပြီ! 🎉</div>
+<p class="sub">အခု တစ်ယောက်ချင်းစီ အရိပ်အမြွက်ပေးပါ။ ဆွေးနွေးပြီး Imposter ကို မဲပေးရွေးချယ်ကြပါ။</p>
+<div class="panel"><div class="muted">ဒီအချီရဲ့ စကားလုံး</div><div class="big" id="answer"></div><div class="muted">မဲပေးပြီးမှ အဖြေကို ဖွင့်ကြည့်ပါ။</div></div>
+<button id="revealAnswer" class="alt">အဖြေပြမယ်</button>
+<p id="imposterAnswer" class="muted hidden"></p>
+<button id="again">နောက်တစ်ပွဲ ဆော့မယ် 🔁</button>
+</section>
+</main>
+<script>
+const sets={
+food:["မုန့်ဟင်းခါး","လက်ဖက်ရည်","ပီဇာ","ဟမ်ဘာဂါ","ငှက်ပျောသီး","ရေခဲမုန့်","ကြက်သား","ထမင်းကြော်","အုန်းနို့ခေါက်ဆွဲ","ဒူးရင်းသီး"],
+animal:["ကြောင်","ခွေး","ဆင်","ကျား","မျောက်","လင်းပိုင်","ကြက်","မြင်း","ယုန်","လိပ်"],
+place:["ကျောင်း","ဆေးရုံ","ကမ်းခြေ","ဈေး","ဘောလုံးကွင်း","လေဆိပ်","ဘုရား","စာကြည့်တိုက်","ရုပ်ရှင်ရုံ","ပန်းခြံ"],
+thing:["ဖုန်း","နာရီ","ထီး","စာအုပ်","စက်ဘီး","ကွန်ပျူတာ","မျက်မှန်","ခေါင်းအုံး","ဂစ်တာ","ကင်မရာ"],
+sport:["ဘောလုံး","ဘတ်စကက်ဘော","ရေကူး","တင်းနစ်","ကြက်တောင်","လက်ဝှေ့","ပြေးခုန်ပစ်","စားပွဲတင်တင်းနစ်","ဂေါက်","ဘော်လီဘော"]
+};
+let n=4,turn=0,bad=0,word="";
+const el=id=>document.getElementById(id);
+function shuffle(a){return a[Math.floor(Math.random()*a.length)]}
+function start(){
+ n=+el("players").value;turn=0;bad=Math.floor(Math.random()*n);
+ let cat=el("category").value;
+ let pool=cat==="all"?Object.values(sets).flat():sets[cat];
+ word=shuffle(pool);
+ el("setup").classList.add("hidden");el("finish").classList.add("hidden");el("play").classList.remove("hidden");
+ showTurn();
+}
+function showTurn(){
+ el("turn").textContent=`PLAYER ${turn+1} / ${n}`;
+ el("instruction").textContent="ကိုယ့်တစ်ယောက်တည်း ကြည့်ပါ။";
+ el("card").classList.add("hidden");el("detail").classList.add("hidden");
+ el("show").classList.remove("hidden");el("next").classList.add("hidden");
+}
+el("start").onclick=start;
+el("show").onclick=()=>{
+ const isBad=turn===bad;
+ el("card").textContent=isBad?"IMPOSTER":word;
+ el("detail").textContent=isBad?"မင်းက Imposter ပါ။ စကားလုံးကို မသိရပါ။": "မင်းက သာမန်ကစားသမားပါ။ စကားလုံးကို မှတ်ထားပါ။";
+ el("card").classList.remove("hidden");el("detail").classList.remove("hidden");
+ el("instruction").textContent="ဒီကတ်ကို တခြားသူတွေ မမြင်စေနဲ့။";
+ el("show").classList.add("hidden");el("next").classList.remove("hidden");
+};
+el("next").onclick=()=>{
+ turn++;
+ if(turn>=n){
+  el("play").classList.add("hidden");el("finish").classList.remove("hidden");
+  el("answer").textContent="••••••";
+  el("imposterAnswer").textContent=`Imposter က Player ${bad+1} ဖြစ်ပါတယ်။`;
+ }else showTurn();
+};
+el("revealAnswer").onclick=()=>{
+ el("answer").textContent=word;
+ el("imposterAnswer").classList.remove("hidden");
+};
+el("again").onclick=()=>{
+ el("finish").classList.add("hidden");el("setup").classList.remove("hidden");
+ el("imposterAnswer").classList.add("hidden");
+};
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js")); }\n</script>
+</body>
+</html>
